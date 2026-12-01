@@ -127,10 +127,10 @@
     </footer>
   </div>
 
-  <!-- 4. Darkroom & Camera Bag Bottom Sheet (Cameras/LUTs, Toning Sliders, Framing/Dither) -->
-  <dialog id="darkroomModal" class="sheet-dialog" closedby="any" aria-labelledby="darkroomModalTitle">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header-row">
+  <!-- 4. Non-Modal Darkroom & Camera Bag Bottom Drawer (Keeps Viewfinder Bright & Interactive) -->
+  <dialog id="darkroomModal" class="sheet-dialog darkroom-drawer" popover="manual" aria-labelledby="darkroomModalTitle">
+    <div class="sheet-handle" id="darkroomSheetHandle"></div>
+    <div class="sheet-header-row" id="darkroomSheetHeader">
       <h2 class="sheet-title" id="darkroomModalTitle">📷 相机与暗室工作台</h2>
       <button type="button" class="modal-close-btn" id="btnCloseDarkroomModal" aria-label="关闭">✕</button>
     </div>

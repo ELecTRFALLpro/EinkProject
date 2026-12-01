@@ -600,25 +600,93 @@ class EinkApp {
     const sampleSheet = document.getElementById('sampleSheet');
     const darkroomModal = document.getElementById('darkroomModal');
     const moreSheet = document.getElementById('moreSheet');
+    const cameraShell = document.getElementById('cameraShell');
+    const btnOpenDarkroom = document.getElementById('btnOpenDarkroom');
 
     setupDialogDismiss(sampleSheet);
-    setupDialogDismiss(darkroomModal);
     setupDialogDismiss(moreSheet);
 
-    document.getElementById('btnCameraPicker').addEventListener('click', () => {
-      this.switchTab('tabPresets');
-      darkroomModal.showModal();
+    // Non-modal Darkroom Inspector Drawer (Popover API with native dialog.show() fallback)
+    const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+    const isDarkroomOpen = () => (
+      supportsPopover ? darkroomModal.matches(':popover-open') : darkroomModal.open
+    );
+    const syncDarkroomState = (open) => {
+      cameraShell?.classList.toggle('darkroom-open', open);
+      btnOpenDarkroom?.classList.toggle('active', open);
+    };
+    const openDarkroomDrawer = (tabId = null) => {
+      if (tabId) this.switchTab(tabId);
+      if (!isDarkroomOpen()) {
+        if (supportsPopover) {
+          darkroomModal.showPopover();
+        } else {
+          darkroomModal.show();
+        }
+      }
+      syncDarkroomState(true);
+    };
+    const closeDarkroomDrawer = () => {
+      if (!isDarkroomOpen()) return;
+      if (supportsPopover) {
+        darkroomModal.hidePopover();
+      } else {
+        darkroomModal.close();
+      }
+      syncDarkroomState(false);
+    };
+
+    if (supportsPopover) {
+      darkroomModal.addEventListener('toggle', (e) => {
+        syncDarkroomState(e.newState === 'open');
+      });
+    } else {
+      darkroomModal.addEventListener('close', () => syncDarkroomState(false));
+    }
+
+    // Esc key dismisses non-modal darkroom drawer when no modal dialog is on top
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isDarkroomOpen() && !document.querySelector('dialog:modal')) {
+        e.preventDefault();
+        closeDarkroomDrawer();
+      }
     });
 
-    document.getElementById('btnOpenDarkroom').addEventListener('click', () => {
-      darkroomModal.showModal();
+    // Swipe down on drawer handle/header to close smoothly
+    const dragZone = [
+      document.getElementById('darkroomSheetHandle'),
+      document.getElementById('darkroomSheetHeader')
+    ].filter(Boolean);
+    let sheetSwipeY = 0;
+    dragZone.forEach((el) => {
+      el.addEventListener('touchstart', (e) => {
+        sheetSwipeY = e.touches[0].clientY;
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length && e.changedTouches[0].clientY - sheetSwipeY > 36) {
+          closeDarkroomDrawer();
+        }
+      }, { passive: true });
+    });
+
+    document.getElementById('btnCameraPicker').addEventListener('click', () => {
+      openDarkroomDrawer('tabPresets');
+    });
+
+    btnOpenDarkroom.addEventListener('click', () => {
+      if (isDarkroomOpen()) {
+        closeDarkroomDrawer();
+      } else {
+        openDarkroomDrawer();
+      }
     });
 
     document.getElementById('btnCloseDarkroomModal').addEventListener('click', () => {
-      closeTopLayer(darkroomModal);
+      closeDarkroomDrawer();
     });
 
     document.getElementById('btnQuickGallery').addEventListener('click', () => {
+      closeDarkroomDrawer();
       sampleSheet.showModal();
     });
 
@@ -627,6 +695,7 @@ class EinkApp {
     });
 
     document.getElementById('btnMoreMenu').addEventListener('click', () => {
+      closeDarkroomDrawer();
       moreSheet.showModal();
     });
 
@@ -636,8 +705,7 @@ class EinkApp {
 
     document.getElementById('btnOpenCameraTabFromMore').addEventListener('click', async () => {
       await closeTopLayer(moreSheet);
-      this.switchTab('tabPresets');
-      darkroomModal.showModal();
+      openDarkroomDrawer('tabPresets');
     });
 
     document.getElementById('btnOpenHistoryFromAlbum').addEventListener('click', async () => {

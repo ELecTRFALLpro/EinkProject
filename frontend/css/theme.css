@@ -225,13 +225,34 @@ html, body {
   color: #E5E5E0;
 }
 
-/* Top-Layer Dialog Entry & Exit Animations (Modern Web Guidance) */
+/* Top-Layer Dialog & Non-Modal Popover Entry/Exit Animations (Modern Web Guidance) */
 dialog {
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.24s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   transition-behavior: allow-discrete;
+}
+
+/* Modal scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog:modal::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+/* Non-modal popover drawer has zero dark backdrop so viewfinder stays 100% bright */
+dialog.darkroom-drawer::backdrop {
+  background-color: transparent;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -243,15 +264,7 @@ dialog {
   }
 }
 
-dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0);
-  transition-property: background-color, display, overlay;
-  transition-duration: 0.24s;
-  transition-timing-function: ease-out;
-  transition-behavior: allow-discrete;
-}
-
-:is(dialog[open]):where(:not([data-closing])) {
+:is(dialog[open], dialog:popover-open, dialog.\:popover-open):where(:not([data-closing])) {
   opacity: 1;
 
   @starting-style {
@@ -265,13 +278,13 @@ dialog::backdrop {
       transform: translateY(28px);
     }
   }
+}
 
-  &::backdrop {
-    background-color: rgba(10, 9, 8, 0.65);
+:is(dialog:modal[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(10, 9, 8, 0.65);
 
-    @starting-style {
-      background-color: rgba(0, 0, 0, 0);
-    }
+  @starting-style {
+    background-color: rgba(0, 0, 0, 0);
   }
 }
 
@@ -285,7 +298,7 @@ dialog::backdrop {
 
 @media (prefers-reduced-motion: reduce) {
   dialog,
-  dialog::backdrop {
+  dialog:modal::backdrop {
     transition-duration: 0.1s;
   }
 }
