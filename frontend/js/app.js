@@ -531,12 +531,16 @@ class EinkApp {
 
     // 5. Split View & Texture Toggles
     const btnSplit = document.getElementById('btnToggleSplit');
-    btnSplit.addEventListener('click', () => {
+    const btnDrawerSplit = document.getElementById('btnDrawerSplit');
+    const toggleSplitView = () => {
       const enabled = !btnSplit.classList.contains('active');
       btnSplit.classList.toggle('active', enabled);
+      btnDrawerSplit?.classList.toggle('active', enabled);
       this.simulator.toggleSplit(enabled);
       if (enabled) this.showToast('◨ 已开启原图与墨水屏分屏对比');
-    });
+    };
+    btnSplit.addEventListener('click', toggleSplitView);
+    btnDrawerSplit?.addEventListener('click', toggleSplitView);
 
     const btnTexture = document.getElementById('btnToggleTexture');
     btnTexture.addEventListener('click', () => {
@@ -606,45 +610,23 @@ class EinkApp {
     setupDialogDismiss(sampleSheet);
     setupDialogDismiss(moreSheet);
 
-    // Non-modal Darkroom Inspector Drawer (Popover API with native dialog.show() fallback)
-    const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
-    const isDarkroomOpen = () => (
-      supportsPopover ? darkroomModal.matches(':popover-open') : darkroomModal.open
-    );
+    // In-Flow Bottom Darkroom Drawer (Inside .camera-shell — Zero Dimming, Always Bright Viewfinder)
+    const isDarkroomOpen = () => !darkroomModal.hidden;
     const syncDarkroomState = (open) => {
+      darkroomModal.hidden = !open;
       cameraShell?.classList.toggle('darkroom-open', open);
       btnOpenDarkroom?.classList.toggle('active', open);
     };
     const openDarkroomDrawer = (tabId = null) => {
       if (tabId) this.switchTab(tabId);
-      if (!isDarkroomOpen()) {
-        if (supportsPopover) {
-          darkroomModal.showPopover();
-        } else {
-          darkroomModal.show();
-        }
-      }
       syncDarkroomState(true);
     };
     const closeDarkroomDrawer = () => {
       if (!isDarkroomOpen()) return;
-      if (supportsPopover) {
-        darkroomModal.hidePopover();
-      } else {
-        darkroomModal.close();
-      }
       syncDarkroomState(false);
     };
 
-    if (supportsPopover) {
-      darkroomModal.addEventListener('toggle', (e) => {
-        syncDarkroomState(e.newState === 'open');
-      });
-    } else {
-      darkroomModal.addEventListener('close', () => syncDarkroomState(false));
-    }
-
-    // Esc key dismisses non-modal darkroom drawer when no modal dialog is on top
+    // Esc key dismisses bottom darkroom drawer when no modal dialog is open
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isDarkroomOpen() && !document.querySelector('dialog:modal')) {
         e.preventDefault();

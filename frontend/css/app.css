@@ -243,21 +243,24 @@
   align-items: center;
   justify-content: center;
   padding: 6px 20px;
-  transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: padding 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .frame-sim-host {
   width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
   display: flex;
   justify-content: center;
   align-items: center;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Skeuomorphic Molded Stepped Viewfinder Bezel (Vertical 3:4 Instant Camera) */
 .frame-bezel {
   width: 100%;
   max-width: min(262px, 64vw, 33dvh);
+  width: min(262px, 88cqw, calc((100cqh - 42px) * 0.75));
   background: linear-gradient(155deg, var(--cam-bezel-outer) 0%, var(--cam-bezel-inner) 100%);
   border-radius: 22px;
   padding: 10px 10px 8px 10px;
@@ -268,24 +271,23 @@
     0 0 0 1px rgba(0, 0, 0, 0.15);
   position: relative;
   touch-action: none;
-  transition: background 0.35s ease, max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background 0.35s ease, width 0.25s cubic-bezier(0.22, 1, 0.36, 1), padding 0.25s ease;
 }
 
-/* When non-modal Darkroom Drawer is open: keep viewfinder bright, lifted & 100% unobstructed above drawer */
+/* When In-Flow Darkroom Drawer is open: viewfinder sits cleanly in the bright upper area above drawer */
 .camera-shell.darkroom-open .viewfinder-stage {
-  justify-content: flex-start;
-  padding-top: 2px;
-  padding-bottom: 0;
+  padding: 4px 16px 6px 16px;
 }
 
 .camera-shell.darkroom-open .frame-bezel {
-  max-width: min(214px, 55vw, 28dvh);
+  padding: 7px 7px 6px 7px;
+  border-radius: 18px;
+  max-width: min(240px, 64vw);
+  width: min(240px, 88cqw, calc((100cqh - 32px) * 0.75));
 }
 
 .camera-shell.darkroom-open .cam-controls-deck {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
+  display: none;
 }
 
 .frame-inner-mat {
@@ -772,72 +774,106 @@ dialog.center-dialog {
   right: 14px;
 }
 
-/* Non-Modal Darkroom Drawer (Slides up from bottom without dimming viewfinder) */
-dialog#darkroomModal {
-  position: fixed;
-  inset: auto 0 0 0;
-  margin: 0 auto;
-  max-height: min(46dvh, 388px);
+/* In-Flow Bottom Darkroom Drawer (Inside .camera-shell — Zero Black Backdrop, Zero Overlap) */
+.darkroom-drawer {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  width: 100%;
+  max-height: 46%;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top-left-radius: var(--radius-modal);
+  border-top-right-radius: var(--radius-modal);
   padding: 10px 14px calc(var(--sab) + 12px) 14px;
+  color: var(--color-text-primary);
   background: rgba(25, 23, 21, 0.96);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.28);
   overscroll-behavior: contain;
-  z-index: 90;
-}
-
-@media (min-width: 481px) {
-  dialog#darkroomModal {
-    bottom: max(0px, calc((100dvh - min(94dvh, 852px)) / 2));
-    width: min(432px, calc(100vw - 8px));
-    max-width: 432px;
-    border-bottom-left-radius: 44px;
-    border-bottom-right-radius: 44px;
-    padding-bottom: 16px;
-  }
-}
-
-dialog#darkroomModal:is([open], :popover-open, .\:popover-open) {
   display: flex;
   flex-direction: column;
 }
 
-dialog#darkroomModal .sheet-handle {
+.darkroom-drawer[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .darkroom-drawer:not([hidden]) {
+    animation: darkroomSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes darkroomSlideUp {
+  from {
+    opacity: 0.4;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.darkroom-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.darkroom-mini-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.darkroom-mini-pill.active {
+  background: rgba(232, 74, 58, 0.22);
+  color: #FF8A7D;
+  border-color: var(--color-accent-primary);
+}
+
+.darkroom-drawer .sheet-handle {
   margin-bottom: 8px;
   cursor: grab;
 }
 
-dialog#darkroomModal .sheet-header-row {
+.darkroom-drawer .sheet-header-row {
   margin-bottom: 8px;
 }
 
-dialog#darkroomModal .ios-segmented-tabs {
+.darkroom-drawer .ios-segmented-tabs {
   margin-bottom: 8px;
 }
 
-dialog#darkroomModal .active-camera-hero {
+.darkroom-drawer .active-camera-hero {
   padding: 8px 10px;
   gap: 10px;
 }
 
-dialog#darkroomModal .active-camera-stage {
-  width: 58px;
-  height: 58px;
+.darkroom-drawer .active-camera-stage {
+  width: 56px;
+  height: 56px;
   border-radius: 11px;
   padding: 4px;
 }
 
-dialog#darkroomModal .active-camera-name {
+.darkroom-drawer .active-camera-name {
   font-size: 13px;
 }
 
-dialog#darkroomModal .sliders-grid {
+.darkroom-drawer .sliders-grid {
   gap: 6px 14px;
 }
 
-dialog#darkroomModal .framing-stack {
+.darkroom-drawer .framing-stack {
   gap: 8px;
 }
 

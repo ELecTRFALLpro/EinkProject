@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"os"
+	"strings"
 
 	"eink-server/internal/config"
 	"eink-server/internal/handler"
@@ -98,6 +99,14 @@ func main() {
 	// 6. 配置 Gin 路由
 	r := gin.Default()
 	r.Use(middleware.CORS())
+	// 开发与静态前端页面默认使用 no-cache，确保刷新立即获取最新 CSS/JS 且不破坏 bfcache
+	r.Use(func(c *gin.Context) {
+		p := c.Request.URL.Path
+		if p == "/" || p == "/index.html" || strings.HasPrefix(p, "/js/") || strings.HasPrefix(p, "/css/") {
+			c.Header("Cache-Control", "no-cache, must-revalidate")
+		}
+		c.Next()
+	})
 
 	// 静态文件与前端托管 (支持从项目根目录或 server 目录运行)
 	frontendDir := "./frontend"
