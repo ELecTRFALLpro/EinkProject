@@ -23,27 +23,33 @@ func NewConfigService(db *gorm.DB, signer *crypto.TicketSigner) *ConfigService {
 	}
 }
 
-// InitDefaults 初始化默认屏幕型号配置
+// InitDefaults 初始化默认屏幕型号配置 (2.8寸 300x400 Spectra 6 E6 六色电子纸)
 func (s *ConfigService) InitDefaults() error {
-	defaultProfileID := "vA-400x300-bwry"
+	defaultProfileID := "e6-300x400-spectra6"
 
 	var existing model.DisplayProfile
 	err := s.db.Where("id = ?", defaultProfileID).First(&existing).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		palette, _ := json.Marshal([][]int{
-			{0, 0, 0},       // 黑
-			{255, 255, 255}, // 白
-			{255, 255, 0},   // 黄
-			{255, 0, 0},     // 红
+			{26, 26, 28},    // 黑 (0x0)
+			{236, 234, 226}, // 白 (0x1)
+			{232, 196, 48},  // 黄 (0x2)
+			{194, 54, 50},   // 红 (0x3)
+			{38, 83, 138},   // 蓝 (0x5)
+			{46, 107, 71},   // 绿 (0x6)
 		})
 
 		packFormat, _ := json.Marshal(map[string]interface{}{
-			"bits_per_pixel": 2,
+			"bits_per_pixel": 4,
+			"frame_bytes":    60000,
+			"ppi":            179,
 			"color_map": map[string]int{
-				"black":  0, // 00b
-				"white":  1, // 01b
-				"yellow": 2, // 10b
-				"red":    3, // 11b
+				"black":  0,
+				"white":  1,
+				"yellow": 2,
+				"red":    3,
+				"blue":   5,
+				"green":  6,
 			},
 			"msb_first":  true,
 			"scan_order": "row_major_top_to_bottom",
@@ -51,15 +57,15 @@ func (s *ConfigService) InitDefaults() error {
 
 		profile := model.DisplayProfile{
 			ID:                defaultProfileID,
-			VendorID:          "vendorA",
-			AdapterID:         "vendorA@1",
-			Width:             400,
-			Height:            300,
+			VendorID:          "eink-e6",
+			AdapterID:         "d0280c-e6@1",
+			Width:             300,
+			Height:            400,
 			PaletteJSON:       string(palette),
 			PackFormatJSON:    string(packFormat),
 			MaxChunk:          240,
 			RefreshTimeoutSec: 30,
-			Version:           1,
+			Version:           2,
 			CreatedAt:         time.Now(),
 			UpdatedAt:         time.Now(),
 		}

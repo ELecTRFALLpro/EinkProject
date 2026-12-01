@@ -203,7 +203,7 @@ class EinkApp {
         }
 
         this.updateActiveDevicePill();
-        this.showToast('⚡ 30KB 墨水屏烧录成功并已存入历史相册');
+        this.showToast('⚡ 60KB E6 六色位图烧录成功并已存入历史相册');
 
         const ditherResult = this.computeDither();
         if (ditherResult) {
@@ -272,7 +272,7 @@ class EinkApp {
     const dev = getActiveDevice();
     const txtEl = document.getElementById('navActiveDeviceText');
     if (txtEl && dev) {
-      txtEl.textContent = dev.nickname || '4.01" NFC 就绪';
+      txtEl.textContent = dev.nickname || '2.8" E6 就绪';
     }
   }
 
@@ -1047,7 +1047,7 @@ class EinkApp {
 
     return await createArtwork({
       title,
-      subtitle: this.state.customSubtitle || `${presetName.toUpperCase()} · 400x300`,
+      subtitle: this.state.customSubtitle || `${presetName.toUpperCase()} · E6 300×400`,
       original_image_url: this.state.imageSrc,
       rendered_preview_url: previewDataUrl,
       bitmap_base64: bitmapB64,

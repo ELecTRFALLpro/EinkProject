@@ -75,7 +75,7 @@ final class NFCBridge: NSObject, WKScriptMessageHandler {
         }
 
         nfcSession = NFCTagReaderSession(pollingOption: [.iso14443], delegate: self, queue: nil)
-        nfcSession?.alertMessage = "请将 iPhone 顶部背面贴近 4.01 寸墨水屏相框 NFC 感应区，保持静止直到写入完成"
+        nfcSession?.alertMessage = "请将 iPhone 顶部背面贴近 2.8 寸 E6 六色墨水屏相框 NFC 感应区，保持静止直到写入完成"
         nfcSession?.begin()
         #else
         sendEventToJS(type: "fallback", detail: [
@@ -126,7 +126,7 @@ extension NFCBridge: NFCTagReaderSessionDelegate {
                 uidHex = mifareTag.identifier.map { String(format: "%02X", $0) }.joined(separator: ":")
             }
 
-            let payloadBytes = self.pendingPayload?.count ?? 30000
+            let payloadBytes = self.pendingPayload?.count ?? 60000
             session.alertMessage = "已连接 D0280C 相框 (UID: \(uidHex))，正在通过 ISO 7816 APDU 写入 \(payloadBytes) Bytes..."
             self.triggerHaptic(style: "success")
             session.invalidate()

@@ -366,7 +366,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
+  image-rendering: auto;
   display: block;
 }
 
@@ -1659,7 +1659,7 @@ dialog#historyModal[open] {
   width: 60px; height: 80px; aspect-ratio: 3 / 4; border-radius: 6px;
   background: #0d0d0d; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.1);
 }
-.history-item-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.history-item-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
 .history-item-info { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 .history-item-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .history-item-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--color-text-secondary); }

@@ -1,7 +1,7 @@
 {
   "name": "E-Ink 暗室工作台 (Darkroom Studio)",
   "short_name": "E-Ink 暗室",
-  "description": "4.01寸四色墨水屏复古胶片调色、相册历史与无线 NFC 烧录",
+  "description": "2.8寸 E6 六色电子纸复古胶片调色、相册历史与无线 NFC 烧录",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

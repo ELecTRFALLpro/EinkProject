@@ -42,13 +42,13 @@ func (s *DeviceService) InitDefaults() error {
 		Nickname string
 		Location string
 	}{
-		{UID: "1E:57:06:1E", Nickname: "D0280C 四色墨水屏样机", Location: "研发桌面"},
+		{UID: "1E:57:06:1E", Nickname: "D0280C E6 六色样机", Location: "研发桌面"},
 		{UID: "04:7A:3B:C2:59:81:80", Nickname: "客厅胡桃木相框", Location: "客厅茶几"},
 		{UID: "04:8B:4C:D3:60:92:81", Nickname: "书房极简白相框", Location: "书房书架"},
 	}
 
 	for _, d := range demoDevices {
-		dev, _, err := s.RegisterInStock(d.UID, "BATCH-2026-DEMO", "vA-400x300-bwry")
+		dev, _, err := s.RegisterInStock(d.UID, "BATCH-2026-DEMO", "e6-300x400-spectra6")
 		if err != nil {
 			return err
 		}
@@ -90,7 +90,7 @@ func (s *DeviceService) RegisterInStock(rawUID, batchNo, profileID string) (*mod
 	}
 
 	if profileID == "" {
-		profileID = "vA-400x300-bwry" // 默认屏幕型号
+		profileID = "e6-300x400-spectra6" // 默认 2.8 寸 300x400 E6 六色屏幕型号
 	}
 
 	var batchID uint64
@@ -122,7 +122,7 @@ func (s *DeviceService) RegisterInStock(rawUID, batchNo, profileID string) (*mod
 // BatchImport 批量导入 UID 白名单列表
 func (s *DeviceService) BatchImport(rawUIDs []string, batchNo, profileID string) (int, error) {
 	if profileID == "" {
-		profileID = "vA-400x300-bwry"
+		profileID = "e6-300x400-spectra6"
 	}
 
 	var batch model.DeviceBatch

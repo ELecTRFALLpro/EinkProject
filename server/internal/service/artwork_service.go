@@ -55,7 +55,7 @@ func (s *ArtworkService) CreateArtwork(in CreateArtworkInput) (*model.Artwork, e
 		h := sha256.New()
 		h.Write([]byte(in.BitmapBase64))
 		bitmapHash = hex.EncodeToString(h.Sum(nil))
-		bitmapSize = 30000 // 标准四色墨水屏一帧固定 30KB
+		bitmapSize = 60000 // 2.8寸 300x400 E6 六色电子纸 4-bit 一帧固定 60KB
 	}
 
 	now := time.Now()

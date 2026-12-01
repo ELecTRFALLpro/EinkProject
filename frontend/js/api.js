@@ -221,16 +221,16 @@ function getDefaultOfflineDevices() {
       id: 'dev_d0280c_061e',
       uid_last4: '061E',
       uid_full: '1E:57:06:1E',
-      profile_id: 'vA-400x300-bwry',
+      profile_id: 'e6-300x400-spectra6',
       status: 'bound',
-      nickname: 'D0280C 四色墨水屏样机',
-      location: '研发桌面 (ISO 7816)'
+      nickname: 'D0280C E6 六色样机',
+      location: '研发桌面 (2.8" ISO 7816)'
     },
     {
       id: 'dev_demo_401a',
       uid_last4: '8180',
       uid_full: '04:7A:3B:C2:59:81:80',
-      profile_id: 'vA-400x300-bwry',
+      profile_id: 'e6-300x400-spectra6',
       status: 'bound',
       nickname: '客厅胡桃木相框',
       location: '客厅茶几'

@@ -45,11 +45,11 @@ export class NFCModal {
         <div class="nfc-telemetry-box">
           <div class="telemetry-row">
             <span class="telemetry-label">目标画框设备</span>
-            <span class="telemetry-value" id="telemetryDeviceName">D0280C 四色墨水屏样机 (UID: 1E:57:06:1E)</span>
+            <span class="telemetry-value" id="telemetryDeviceName">D0280C E6 六色样机 (UID: 1E:57:06:1E)</span>
           </div>
           <div class="telemetry-row">
-            <span class="telemetry-label">2-bit 封包体量</span>
-            <span class="telemetry-value badge-green" id="telemetryPayloadSize">30,000 Bytes (125 Chunks × 240B)</span>
+            <span class="telemetry-label">4-bit E6 封包体量</span>
+            <span class="telemetry-value badge-green" id="telemetryPayloadSize">60,000 Bytes (2.8" 300×400 · 179 PPI)</span>
           </div>
           <div class="telemetry-row">
             <span class="telemetry-label">离线防盗票据</span>
@@ -76,8 +76,8 @@ export class NFCModal {
         <div class="nfc-success-banner" id="nfcSuccessBanner" style="display: none;">
           <div class="success-icon">✓</div>
           <div class="success-text">
-            <strong>30KB 胶片位图写入成功！</strong>
-            <span>相框正在执行三阶段四色微胶囊电泳刷新，同时作品已自动归档至相册。</span>
+            <strong>60KB E6 六色位图写入成功！</strong>
+            <span>2.8寸 E6 电子纸正在执行六色微胶囊电泳刷新，同时作品已自动归档至相册。</span>
           </div>
         </div>
 
@@ -88,7 +88,7 @@ export class NFCModal {
           </button>
           <div class="modal-secondary-actions">
             <button class="pill-btn pill-btn-ghost" id="btnDownloadBin">
-              💾 导出 30KB .bin
+              💾 导出 60KB E6 .bin
             </button>
             <button class="pill-btn pill-btn-ghost" id="btnCancelNfc">
               关闭
@@ -168,7 +168,7 @@ export class NFCModal {
     const btnDownload = this.dialog.querySelector('#btnDownloadBin');
     btnDownload.addEventListener('click', () => {
       if (this.currentPayload) {
-        downloadBinaryFile(this.currentPayload, `eink_400x300_${Date.now()}.bin`);
+        downloadBinaryFile(this.currentPayload, `eink_e6_300x400_${Date.now()}.bin`);
       }
     });
   }
@@ -214,7 +214,7 @@ export class NFCModal {
       statusText.textContent = '● Web NFC 监听就绪：靠近相框即可极速传输...';
 
       ndef.onreading = async (event) => {
-        statusText.textContent = `检测到 NFC 设备 (UID: ${event.serialNumber})，正在传输 30KB 封包...`;
+        statusText.textContent = `检测到 NFC 设备 (UID: ${event.serialNumber})，正在传输 60KB E6 封包...`;
         await this.runVirtualHardwareTransfer(event.serialNumber);
       };
     } catch (err) {
@@ -263,9 +263,9 @@ export class NFCModal {
 
     const steps = [
       { pct: 38, text: '下发 Ed25519 离线授权票据 (82 Bytes)...' },
-      { pct: 64, text: '写入 2-bit MSB 图像分块 (Chunks 1~65 / 125)...' },
-      { pct: 88, text: '写入 2-bit MSB 图像分块 (Chunks 66~125 / 125)...' },
-      { pct: 100, text: 'CRC32 校验一致，触发四色微胶囊刷新脉冲！' }
+      { pct: 64, text: '写入 4-bit E6 图像分块 (Chunks 1~125 / 250)...' },
+      { pct: 88, text: '写入 4-bit E6 图像分块 (Chunks 126~250 / 250)...' },
+      { pct: 100, text: 'CRC32 校验一致，触发 E6 六色微胶囊刷新脉冲！' }
     ];
 
     for (const step of steps) {
@@ -284,8 +284,8 @@ export class NFCModal {
       this.options.onFlashSuccess({
         deviceId: resolvedDeviceId,
         deviceUid,
-        payloadSize: this.currentPayload ? this.currentPayload.length : 30000,
-        chunks: 125,
+        payloadSize: this.currentPayload ? this.currentPayload.length : 60000,
+        chunks: 250,
         durationMs,
         timestamp: Date.now()
       });
