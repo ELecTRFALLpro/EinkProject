@@ -610,13 +610,50 @@ class EinkApp {
     setupDialogDismiss(sampleSheet);
     setupDialogDismiss(moreSheet);
 
-    // In-Flow Bottom Darkroom Drawer (Inside .camera-shell — Zero Dimming, Always Bright Viewfinder)
-    const isDarkroomOpen = () => !darkroomModal.hidden;
+    // Compositor-Driven Bottom Darkroom Drawer (Zero Reflow, Synchronized Spring Glide)
+    const isDarkroomOpen = () => darkroomModal.classList.contains('is-open');
+
+    const updateViewfinderSpringTransform = (open) => {
+      const bezel = document.getElementById('frameBezel');
+      if (!bezel || !cameraShell) return;
+
+      if (!open) {
+        bezel.style.setProperty('--vf-dy', '0px');
+        bezel.style.setProperty('--vf-scale', '1');
+        return;
+      }
+
+      const shellRect = cameraShell.getBoundingClientRect();
+      const headerEl = cameraShell.querySelector('.cam-header-plate');
+      const stageEl = cameraShell.querySelector('.viewfinder-stage');
+      if (!headerEl || !stageEl) return;
+
+      const headerBottom = headerEl.getBoundingClientRect().bottom;
+      const drawerHeight = darkroomModal.offsetHeight || Math.round(shellRect.height * 0.42);
+      const topLimit = headerBottom + 8;
+      const bottomLimit = shellRect.bottom - drawerHeight - 10;
+      const availH = Math.max(120, bottomLimit - topLimit);
+      const targetCenterY = topLimit + availH / 2;
+
+      const stageRect = stageEl.getBoundingClientRect();
+      const naturalCenterY = stageRect.top + stageRect.height / 2;
+      const naturalH = bezel.offsetHeight || 320;
+
+      const targetScale = Math.min(1, Math.max(0.54, availH / naturalH));
+      const dy = targetCenterY - naturalCenterY;
+
+      bezel.style.setProperty('--vf-dy', `${dy.toFixed(1)}px`);
+      bezel.style.setProperty('--vf-scale', targetScale.toFixed(4));
+    };
+
     const syncDarkroomState = (open) => {
-      darkroomModal.hidden = !open;
+      darkroomModal.classList.toggle('is-open', open);
+      darkroomModal.inert = !open;
       cameraShell?.classList.toggle('darkroom-open', open);
       btnOpenDarkroom?.classList.toggle('active', open);
+      updateViewfinderSpringTransform(open);
     };
+
     const openDarkroomDrawer = (tabId = null) => {
       if (tabId) this.switchTab(tabId);
       syncDarkroomState(true);
@@ -625,6 +662,13 @@ class EinkApp {
       if (!isDarkroomOpen()) return;
       syncDarkroomState(false);
     };
+
+    // Keep viewfinder transform aligned if viewport/window resizes while open
+    window.addEventListener('resize', () => {
+      if (isDarkroomOpen()) {
+        updateViewfinderSpringTransform(true);
+      }
+    }, { passive: true });
 
     // Esc key dismisses bottom darkroom drawer when no modal dialog is open
     document.addEventListener('keydown', (e) => {

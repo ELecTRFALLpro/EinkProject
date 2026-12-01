@@ -243,7 +243,6 @@
   align-items: center;
   justify-content: center;
   padding: 6px 20px;
-  transition: padding 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .frame-sim-host {
@@ -271,23 +270,29 @@
     0 0 0 1px rgba(0, 0, 0, 0.15);
   position: relative;
   touch-action: none;
-  transition: background 0.35s ease, width 0.25s cubic-bezier(0.22, 1, 0.36, 1), padding 0.25s ease;
+  /* Pure GPU compositor transform for buttery 60-120fps shrink & glide (zero layout reflow) */
+  transform: translate3d(0, var(--vf-dy, 0px), 0) scale(var(--vf-scale, 1));
+  transform-origin: center center;
+  transition: background 0.35s ease;
 }
 
-/* When In-Flow Darkroom Drawer is open: viewfinder sits cleanly in the bright upper area above drawer */
-.camera-shell.darkroom-open .viewfinder-stage {
-  padding: 4px 16px 6px 16px;
-}
-
-.camera-shell.darkroom-open .frame-bezel {
-  padding: 7px 7px 6px 7px;
-  border-radius: 18px;
-  max-width: min(240px, 64vw);
-  width: min(240px, 88cqw, calc((100cqh - 32px) * 0.75));
+@media (prefers-reduced-motion: no-preference) {
+  .frame-bezel {
+    /* Fallback smooth curve for older browsers */
+    transition:
+      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.35s ease;
+    /* Physics-based gently damped iOS spring curve */
+    transition-timing-function:
+      linear(0, 0.014 1%, 0.055 2.2%, 0.195 5%, 0.47 11.5%, 0.7 18%, 0.855 25%, 0.942 33%, 0.985 43%, 1.003 55%, 1.004 68%, 1.001 84%, 1),
+      ease;
+  }
 }
 
 .camera-shell.darkroom-open .cam-controls-deck {
-  display: none;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  pointer-events: none;
 }
 
 .frame-inner-mat {
@@ -532,6 +537,15 @@
   gap: 22px;
   padding: 10px 24px calc(var(--sab) + 26px) 24px;
   flex-shrink: 0;
+  transition: opacity 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cam-controls-deck {
+    transition:
+      opacity 0.22s ease-out,
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* Row of 4 Subtle Circular Tactile Micro-Buttons */
@@ -774,13 +788,15 @@ dialog.center-dialog {
   right: 14px;
 }
 
-/* In-Flow Bottom Darkroom Drawer (Inside .camera-shell — Zero Black Backdrop, Zero Overlap) */
+/* Bottom Darkroom Drawer (Compositor-Only Slide Inside .camera-shell — Zero Black Backdrop, Zero Reflow) */
 .darkroom-drawer {
-  position: relative;
-  z-index: 20;
-  flex-shrink: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
   width: 100%;
-  max-height: 46%;
+  height: clamp(295px, 42dvh, 355px);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-top-left-radius: var(--radius-modal);
   border-top-right-radius: var(--radius-modal);
@@ -793,26 +809,42 @@ dialog.center-dialog {
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-}
-
-.darkroom-drawer[hidden] {
-  display: none;
+  /* Closed state stays measured in layout (no reflow jump on open) */
+  transform: translate3d(0, 102%, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease-out, visibility 0.22s;
+  transition-behavior: allow-discrete;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .darkroom-drawer:not([hidden]) {
-    animation: darkroomSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .darkroom-drawer {
+    transition:
+      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease-out,
+      visibility 0.44s;
+    transition-timing-function:
+      linear(0, 0.014 1%, 0.055 2.2%, 0.195 5%, 0.47 11.5%, 0.7 18%, 0.855 25%, 0.942 33%, 0.985 43%, 1.003 55%, 1.004 68%, 1.001 84%, 1),
+      ease-out,
+      step-end;
+    transition-behavior: allow-discrete;
   }
 }
 
-@keyframes darkroomSlideUp {
-  from {
-    opacity: 0.4;
-    transform: translateY(36px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+.darkroom-drawer.is-open {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .darkroom-drawer.is-open {
+    transition-timing-function:
+      linear(0, 0.014 1%, 0.055 2.2%, 0.195 5%, 0.47 11.5%, 0.7 18%, 0.855 25%, 0.942 33%, 0.985 43%, 1.003 55%, 1.004 68%, 1.001 84%, 1),
+      ease-out,
+      step-start;
   }
 }
 
