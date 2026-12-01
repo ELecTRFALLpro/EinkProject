@@ -6,7 +6,7 @@
 import { FrameSimulator } from './components/frame_simulator.js';
 import { NFCModal } from './components/nfc_modal.js';
 import { ditherAtkinson, ditherFloydSteinberg, ditherOrderedBayer } from './engine/dither.js';
-import { pack2BitMSB } from './engine/packer.js';
+import { pack4BitE6 } from './engine/packer.js';
 import { loadCubeLUT, applyLUTToImageData, applyParametricAdjustments } from './engine/lut.js';
 import { getCameraTheme } from './camera_themes.js';
 import {
@@ -125,7 +125,8 @@ class EinkApp {
       saturation: 1.15,   // 0.00 .. 2.00
       warmth: 0,          // -50 .. +50
       sharpness: 0.40,    // 0.00 .. 1.00
-      redDamper: 1.15,    // 1.00 .. 1.50
+      redDamper: 1.12,    // 1.00 .. 1.50
+      lutIntensity: 1.30, // E6 reflective film style gain
 
       packed30kPayload: null,
       presets: [],
@@ -292,7 +293,7 @@ class EinkApp {
   }
 
   // --- Dynamic Camera Skinning & Real Camera Image Sync ---
-  applyCameraTheme(presetId) {
+  applyCameraTheme(presetId, applyRecipe = false) {
     const theme = getCameraTheme(presetId);
     const shell = document.getElementById('cameraShell');
     if (shell) {
@@ -361,7 +362,26 @@ class EinkApp {
 
     // Update Viewfinder Spec Engraving
     if (this.simulator) {
-      this.simulator.setEngravingText(`${theme.shortBadge} · 300×400 E-INK`);
+      this.simulator.setEngravingText(`${theme.shortBadge} · E6 6-COLOR`);
+    }
+
+    // Apply per-camera E6 film recipe so each camera exhibits distinct color/tone character
+    if (applyRecipe && theme.recipe) {
+      const r = theme.recipe;
+      this.state.brightness = r.brightness;
+      this.state.contrast = r.contrast;
+      this.state.saturation = r.saturation;
+      this.state.warmth = r.warmth;
+      this.state.sharpness = r.sharpness;
+      this.state.redDamper = r.redDamper;
+      this.state.lutIntensity = r.lutIntensity ?? 1.30;
+
+      this.setSliderValue('sliderBrightness', 'valBrightness', r.brightness, (v) => v);
+      this.setSliderValue('sliderContrast', 'valContrast', r.contrast, (v) => v.toFixed(2));
+      this.setSliderValue('sliderSaturation', 'valSaturation', r.saturation, (v) => v.toFixed(2));
+      this.setSliderValue('sliderWarmth', 'valWarmth', r.warmth, (v) => v);
+      this.setSliderValue('sliderSharpness', 'valSharpness', Math.round(r.sharpness * 100), (v) => `${v}%`);
+      this.setSliderValue('sliderRedDamper', 'valRedDamper', r.redDamper, (v) => v.toFixed(2));
     }
   }
 
@@ -385,7 +405,7 @@ class EinkApp {
 
     if (!this.state.presets.length) return;
     this.state.selectedPreset = this.state.presets.find(p => p.id === 'polaroid_600') || this.state.presets[0];
-    this.applyCameraTheme(this.state.selectedPreset.id);
+    this.applyCameraTheme(this.state.selectedPreset.id, true);
     this.renderFilmShelf();
   }
 
@@ -434,7 +454,7 @@ class EinkApp {
         shelf.querySelectorAll('.film-card').forEach(c => c.classList.remove('active'));
         card.classList.add('active');
         this.state.selectedPreset = preset;
-        this.applyCameraTheme(preset.id);
+        this.applyCameraTheme(preset.id, true);
 
         const shelfRect = shelf.getBoundingClientRect();
         const cardRect = card.getBoundingClientRect();
@@ -1318,12 +1338,12 @@ class EinkApp {
     // 3. Extract Pixel Buffer
     let pixels = ctx.getImageData(0, 0, 300, 400);
 
-    // 4. Apply RNI 3D LUT
+    // 4. Apply RNI 3D LUT with camera-specific E6 reflective intensity
     if (this.state.selectedPreset && this.state.selectedPreset.cube_file) {
       try {
         const cubeUrl = `presets/cube/${this.state.selectedPreset.cube_file}`;
         const lut = await loadCubeLUT(cubeUrl);
-        pixels = applyLUTToImageData(lut, pixels, 1.0);
+        pixels = applyLUTToImageData(lut, pixels, this.state.lutIntensity || 1.30);
       } catch (err) {
         console.warn('LUT apply skipped:', err);
       }
@@ -1338,7 +1358,7 @@ class EinkApp {
       sharpness: this.state.sharpness
     });
 
-    // 6. 4-Color Quantization & Dithering
+    // 6. Spectra 6 (E6) 6-Color Quantization & Dithering
     let ditherResult;
     if (this.state.ditherAlgorithm === 'atkinson') {
       ditherResult = ditherAtkinson(pixels, this.state.redDamper);
@@ -1348,8 +1368,8 @@ class EinkApp {
       ditherResult = ditherOrderedBayer(pixels, this.state.redDamper);
     }
 
-    // 7. Hardware 2-Bit Packing (30,000 Bytes)
-    this.state.packed30kPayload = pack2BitMSB(ditherResult.indices);
+    // 7. Hardware 4-Bit E6 Nibble Packing (60,000 Bytes for 300x400)
+    this.state.packed30kPayload = pack4BitE6(ditherResult.indices);
 
     // 8. Update Frame Simulator Display
     this.simulator.renderDitheredImage(ditherResult.imageData, triggerWaveformAnimation);
@@ -1402,11 +1422,15 @@ class EinkApp {
     const pctWhite = document.getElementById('histWhitePct');
     const pctYellow = document.getElementById('histYellowPct');
     const pctRed = document.getElementById('histRedPct');
+    const pctBlue = document.getElementById('histBluePct');
+    const pctGreen = document.getElementById('histGreenPct');
 
     if (pctBlack) pctBlack.textContent = stats.percentages.black;
     if (pctWhite) pctWhite.textContent = stats.percentages.white;
     if (pctYellow) pctYellow.textContent = stats.percentages.yellow;
     if (pctRed) pctRed.textContent = stats.percentages.red;
+    if (pctBlue) pctBlue.textContent = stats.percentages.blue;
+    if (pctGreen) pctGreen.textContent = stats.percentages.green;
   }
 }
 

@@ -15,6 +15,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#F4E3C1', '#E38B4F', '#C74437', '#2B211C'],
     stripe: ['#FF3B30', '#FF9500', '#FFCC00', '#34C759', '#007AFF'],
     tone: 'light',
+    recipe: { brightness: 4, contrast: 1.18, saturation: 1.15, warmth: 12, sharpness: 0.35, redDamper: 1.12, lutIntensity: 1.30 },
     vars: {
       '--cam-body-top': '#F6F2EA',
       '--cam-body-bottom': '#E7DFD1',
@@ -40,6 +41,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#D8E2DC', '#9BB1A6', '#B07D56', '#2D302E'],
     stripe: ['#9E653E', '#C48A5E', '#D8D9DB', '#7A8D85', '#3E4643'],
     tone: 'light',
+    recipe: { brightness: 2, contrast: 1.12, saturation: 0.90, warmth: -14, sharpness: 0.35, redDamper: 1.24, lutIntensity: 1.35 },
     vars: {
       '--cam-body-top': '#ECEAE6',
       '--cam-body-bottom': '#D8D4CD',
@@ -65,6 +67,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#F6F7F2', '#B8DDD1', '#F0B6A8', '#3F4E4B'],
     stripe: ['#7ECBB5', '#B2E0D2', '#F7F5EE', '#F3B4A4', '#E67E6E'],
     tone: 'light',
+    recipe: { brightness: 10, contrast: 1.22, saturation: 1.20, warmth: -6, sharpness: 0.35, redDamper: 1.18, lutIntensity: 1.30 },
     vars: {
       '--cam-body-top': '#F2F6F4',
       '--cam-body-bottom': '#E0EBE6',
@@ -90,6 +93,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#D9DDD2', '#7E8774', '#B87C4C', '#242624'],
     stripe: ['#4E5647', '#7A8370', '#BCC2B3', '#D4623F', '#2B2F2B'],
     tone: 'light',
+    recipe: { brightness: -2, contrast: 1.28, saturation: 1.05, warmth: -8, sharpness: 0.45, redDamper: 1.15, lutIntensity: 1.35 },
     vars: {
       '--cam-body-top': '#EAEBE5',
       '--cam-body-bottom': '#D5D8CE',
@@ -115,6 +119,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#F5E6D3', '#E8B878', '#D67D5C', '#382B24'],
     stripe: ['#E2A238', '#F2C56B', '#EDE4D6', '#CA7C54', '#855338'],
     tone: 'light',
+    recipe: { brightness: 6, contrast: 1.10, saturation: 1.10, warmth: 10, sharpness: 0.30, redDamper: 1.24, lutIntensity: 1.30 },
     vars: {
       '--cam-body-top': '#F5EFE6',
       '--cam-body-bottom': '#E6DAC9',
@@ -140,6 +145,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#F7E7C4', '#F4B41A', '#C83228', '#222226'],
     stripe: ['#C82E25', '#E86A28', '#F5B82E', '#D9DCDF', '#8B201A'],
     tone: 'light',
+    recipe: { brightness: 0, contrast: 1.30, saturation: 1.42, warmth: 6, sharpness: 0.45, redDamper: 1.02, lutIntensity: 1.35 },
     vars: {
       '--cam-body-top': '#F1F2F4',
       '--cam-body-bottom': '#E0E2E6',
@@ -165,6 +171,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#F0DFBE', '#D19A45', '#A93A2B', '#1C1917'],
     stripe: ['#8B6D3B', '#C9A255', '#ECE0C6', '#B53B2A', '#262320'],
     tone: 'light',
+    recipe: { brightness: -4, contrast: 1.38, saturation: 1.30, warmth: 16, sharpness: 0.50, redDamper: 1.00, lutIntensity: 1.40 },
     vars: {
       '--cam-body-top': '#EEE8DC',
       '--cam-body-bottom': '#DDD3C1',
@@ -190,6 +197,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#E7F0EA', '#1E6F4E', '#D8436A', '#17221E'],
     stripe: ['#14533C', '#1E7A56', '#74B89B', '#D84B78', '#222625'],
     tone: 'light',
+    recipe: { brightness: -2, contrast: 1.36, saturation: 1.50, warmth: -4, sharpness: 0.50, redDamper: 1.05, lutIntensity: 1.40 },
     vars: {
       '--cam-body-top': '#EDF2EF',
       '--cam-body-bottom': '#DCE5DF',
@@ -215,6 +223,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#EEF2F6', '#336699', '#D65B4F', '#1E242B'],
     stripe: ['#204B7A', '#3B74B5', '#D6DCE3', '#606D7C', '#242A32'],
     tone: 'light',
+    recipe: { brightness: 2, contrast: 1.20, saturation: 1.18, warmth: -10, sharpness: 0.40, redDamper: 1.15, lutIntensity: 1.25 },
     vars: {
       '--cam-body-top': '#EFF2F5',
       '--cam-body-bottom': '#DFE4EA',
@@ -240,6 +249,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#FAF2EE', '#DFB6AA', '#C97B6E', '#3A2E2B'],
     stripe: ['#D4A396', '#E8C5BA', '#F7F1ED', '#B97A6D', '#6D5752'],
     tone: 'light',
+    recipe: { brightness: 8, contrast: 1.04, saturation: 1.05, warmth: 4, sharpness: 0.25, redDamper: 1.32, lutIntensity: 1.25 },
     vars: {
       '--cam-body-top': '#F7F1ED',
       '--cam-body-bottom': '#EBE0DA',
@@ -265,6 +275,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#EBF4EE', '#2E8B57', '#E59A38', '#1C2822'],
     stripe: ['#0E6B3A', '#269B5B', '#F0F2EF', '#E59A38', '#D93829'],
     tone: 'light',
+    recipe: { brightness: 0, contrast: 1.26, saturation: 1.24, warmth: -12, sharpness: 0.45, redDamper: 1.16, lutIntensity: 1.38 },
     vars: {
       '--cam-body-top': '#EEF2EF',
       '--cam-body-bottom': '#DCE3DE',
@@ -290,6 +301,7 @@ export const CAMERA_THEMES = {
     lutColors: ['#F2F2F0', '#A0A09C', '#4D4D4A', '#141414'],
     stripe: ['#181818', '#4A4A4A', '#8E8E8E', '#D2D2D0', '#F4F4F2'],
     tone: 'dark',
+    recipe: { brightness: 0, contrast: 1.44, saturation: 0.0, warmth: 0, sharpness: 0.55, redDamper: 1.50, lutIntensity: 1.20 },
     vars: {
       '--cam-body-top': '#2D2D30',
       '--cam-body-bottom': '#1D1D1F',

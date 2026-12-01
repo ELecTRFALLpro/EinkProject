@@ -14,8 +14,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
   <link rel="manifest" href="manifest.webmanifest">
 
-  <link rel="stylesheet" href="css/theme.css?v=20261201d">
-  <link rel="stylesheet" href="css/app.css?v=20261201d">
+  <link rel="stylesheet" href="css/theme.css?v=20261201e">
+  <link rel="stylesheet" href="css/app.css?v=20261201e">
 </head>
 <body>
   <!-- Skeuomorphic Instant Camera First Screen -->
@@ -238,8 +238,8 @@
       <section class="tab-panel" id="tabFraming">
         <div class="framing-stack">
           <div class="tone-actions-row" style="margin-top: 0;">
-            <span class="tone-hint-txt">🖼️ 全屏无边框直出 · 100% 占满墨水屏有效显示区</span>
-            <span class="badge badge-green">FULL BLEED</span>
+            <span class="tone-hint-txt">🖼️ Spectra 6 (E6) 六色全幅直出 · 100% 有效像素区</span>
+            <span class="badge badge-green">E6 6-COLOR</span>
           </div>
 
           <div class="framing-row three-cols">
@@ -268,6 +268,16 @@
               <div class="hist-swatch-sm" style="background: var(--color-eink-red);"></div>
               <span class="hist-label">红</span>
               <span class="hist-num" id="histRedPct">0%</span>
+            </div>
+            <div class="hist-chip">
+              <div class="hist-swatch-sm" style="background: var(--color-eink-blue);"></div>
+              <span class="hist-label">蓝</span>
+              <span class="hist-num" id="histBluePct">0%</span>
+            </div>
+            <div class="hist-chip">
+              <div class="hist-swatch-sm" style="background: var(--color-eink-green);"></div>
+              <span class="hist-label">绿</span>
+              <span class="hist-num" id="histGreenPct">0%</span>
             </div>
           </div>
         </div>
@@ -433,6 +443,6 @@
   <dialog id="nfcModal" class="center-dialog" closedby="any" aria-label="无线烧录至相框"></dialog>
 
   <!-- App Bootstrap -->
-  <script type="module" src="js/app.js?v=20261201d"></script>
+  <script type="module" src="js/app.js?v=20261201e"></script>
 </body>
 </html>

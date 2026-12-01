@@ -152,15 +152,18 @@ export function applyLUTToImageData(lut, sourceImageData, intensity = 1.0) {
 
     const [lr, lg, lb] = lut.sample(rNorm, gNorm, bNorm);
 
-    if (intensity >= 0.999) {
+    if (Math.abs(intensity - 1.0) < 0.001) {
       dst[offset]     = Math.min(255, Math.max(0, Math.round(lr * 255)));
       dst[offset + 1] = Math.min(255, Math.max(0, Math.round(lg * 255)));
       dst[offset + 2] = Math.min(255, Math.max(0, Math.round(lb * 255)));
     } else {
-      const invInt = 1 - intensity;
-      dst[offset]     = Math.min(255, Math.max(0, Math.round((rNorm * invInt + lr * intensity) * 255)));
-      dst[offset + 1] = Math.min(255, Math.max(0, Math.round((gNorm * invInt + lg * intensity) * 255)));
-      dst[offset + 2] = Math.min(255, Math.max(0, Math.round((bNorm * invInt + lb * intensity) * 255)));
+      // Supports both blending (0..1) and stylistic extrapolation (>1.0) for reflective E-Ink
+      const rOut = rNorm + (lr - rNorm) * intensity;
+      const gOut = gNorm + (lg - gNorm) * intensity;
+      const bOut = bNorm + (lb - bNorm) * intensity;
+      dst[offset]     = Math.min(255, Math.max(0, Math.round(rOut * 255)));
+      dst[offset + 1] = Math.min(255, Math.max(0, Math.round(gOut * 255)));
+      dst[offset + 2] = Math.min(255, Math.max(0, Math.round(bOut * 255)));
     }
     dst[offset + 3] = src[offset + 3];
   }

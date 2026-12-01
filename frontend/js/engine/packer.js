@@ -41,6 +41,21 @@ export function pack2BitMSB(indices) {
 }
 
 /**
+ * Pack 4-bit Spectra 6 (E6) 6-Color indices (2 pixels per byte -> 60,000 bytes for 300x400).
+ * Hardware nibbles: 0x0=Black, 0x1=White, 0x2=Yellow, 0x3=Red, 0x5=Blue, 0x6=Green.
+ */
+export function pack4BitE6(indices) {
+  const byteLen = Math.ceil(indices.length / 2);
+  const packed = new Uint8Array(byteLen);
+  for (let i = 0; i < byteLen; i++) {
+    const hi = (indices[i * 2] ?? 0x1) & 0x0F;
+    const lo = (indices[i * 2 + 1] ?? 0x1) & 0x0F;
+    packed[i] = (hi << 4) | lo;
+  }
+  return packed;
+}
+
+/**
  * Unpack 30,000 bytes back into 120,000 color indices
  * Useful for validating received NFC frames.
  */

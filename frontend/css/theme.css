@@ -55,11 +55,13 @@
   --color-border-subtle: rgba(255, 255, 255, 0.1);
   --color-border-focus: rgba(255, 255, 255, 0.25);
 
-  /* E-Ink 4-Color Hardware Palette */
-  --color-eink-black: #181818;
-  --color-eink-white: #F5F2EB;
-  --color-eink-yellow: #F4C430;
-  --color-eink-red: #D8262C;
+  /* E-Ink Spectra 6 (E6) 6-Color Reflective Hardware Palette */
+  --color-eink-black: #1A1A1C;
+  --color-eink-white: #ECEAE2;
+  --color-eink-yellow: #E8C430;
+  --color-eink-red: #C23632;
+  --color-eink-blue: #26538A;
+  --color-eink-green: #2E6B47;
 
   /* iOS Safe Areas (with Dynamic Island fallback on mobile viewports) */
   --sat: env(safe-area-inset-top, 0px);
