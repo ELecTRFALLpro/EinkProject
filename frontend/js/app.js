@@ -109,7 +109,7 @@ class EinkApp {
       selectedPreset: null,
       activeCategory: 'all',
       ditherAlgorithm: 'atkinson', // 'atkinson' | 'floyd' | 'bayer'
-      frameTemplate: 'polaroid',   // 'polaroid' | 'postcard' | 'gallery' | 'full'
+      frameTemplate: 'full',       // Full-bleed edge-to-edge output (maximizes E-Ink screen utilization)
       customSubtitle: '',
 
       // Transform & Composition State
@@ -564,29 +564,7 @@ class EinkApp {
     this.bindSlider('sliderSharpness', 'valSharpness', 40, (v) => { this.state.sharpness = v / 100; }, (v) => `${v}%`);
     this.bindSlider('sliderRedDamper', 'valRedDamper', 1.15, (v) => { this.state.redDamper = v; }, (v) => v.toFixed(2));
 
-    // 8. 4 Frame Template Buttons & Custom Caption Input
-    const frameBtns = document.querySelectorAll('[data-frame]');
-    const captionRow = document.getElementById('captionEditRow');
-    frameBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        frameBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        this.state.frameTemplate = btn.dataset.frame;
-        if (captionRow) {
-          const hasCaption = (this.state.frameTemplate === 'polaroid' || this.state.frameTemplate === 'postcard');
-          captionRow.style.opacity = hasCaption ? '1' : '0.4';
-        }
-        this.scheduleRender();
-      });
-    });
-
-    const subtitleInput = document.getElementById('inputFrameSubtitle');
-    if (subtitleInput) {
-      subtitleInput.addEventListener('input', (e) => {
-        this.state.customSubtitle = e.target.value;
-        this.scheduleRender();
-      });
-    }
+    // 8. Full-bleed output is enforced by default (no software white borders)
 
     // 9. 3 Dithering Mode Buttons (Atkinson / Floyd / Bayer)
     const ditherBtns = document.querySelectorAll('[data-dither]');
@@ -1145,12 +1123,8 @@ class EinkApp {
 
   // --- Restore Artwork into Studio ---
   async restoreArtwork(art) {
-    if (art.frame_id) {
-      this.state.frameTemplate = art.frame_id;
-      document.querySelectorAll('[data-frame]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.frame === art.frame_id);
-      });
-    }
+    // Always keep full-bleed output so the entire physical E-Ink screen is utilized
+    this.state.frameTemplate = 'full';
 
     if (art.dither_method) {
       this.state.ditherAlgorithm = art.dither_method;
@@ -1332,44 +1306,8 @@ class EinkApp {
     const ctx = this.offCtx;
     ctx.clearRect(0, 0, 300, 400);
 
-    let photoBox = { x: 0, y: 0, w: 300, h: 400 };
-    const presetName = this.state.selectedPreset ? this.state.selectedPreset.name : 'RNI ALL FILMS';
-
-    // 1. Vertical Portrait Frame Template Layout (Polaroid / Postcard / Gallery Matte / Full Bleed)
-    if (this.state.frameTemplate === 'polaroid') {
-      ctx.fillStyle = '#F5F2EB';
-      ctx.fillRect(0, 0, 300, 400);
-      photoBox = { x: 16, y: 16, w: 268, h: 326 };
-
-      ctx.fillStyle = '#181818';
-      ctx.font = 'bold 11px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      const caption = this.state.customSubtitle.trim() || `${presetName.toUpperCase()} · 2026`;
-      ctx.fillText(caption, 150, 374);
-    } else if (this.state.frameTemplate === 'postcard') {
-      ctx.fillStyle = '#F5F2EB';
-      ctx.fillRect(0, 0, 300, 400);
-      photoBox = { x: 12, y: 12, w: 276, h: 342 };
-
-      ctx.fillStyle = '#181818';
-      ctx.font = 'bold 10px JetBrains Mono, monospace';
-      ctx.textAlign = 'left';
-      const leftTxt = this.state.customSubtitle.trim() || presetName.toUpperCase();
-      ctx.fillText(leftTxt, 14, 378);
-
-      ctx.fillStyle = '#D8262C';
-      ctx.textAlign = 'right';
-      ctx.fillText('35MM · F/2.8', 286, 378);
-    } else if (this.state.frameTemplate === 'gallery') {
-      ctx.fillStyle = '#F5F2EB';
-      ctx.fillRect(0, 0, 300, 400);
-      photoBox = { x: 24, y: 28, w: 252, h: 344 };
-
-      // Subtle inner museum passepartout line
-      ctx.strokeStyle = '#181818';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(21, 25, 258, 350);
-    }
+    // 1. Always render full-bleed edge-to-edge (100% active E-Ink display area, no software borders)
+    const photoBox = { x: 0, y: 0, w: 300, h: 400 };
 
     // 2. Render Image with Rotation, Flip, Zoom and Pan
     this.renderTransformedImage(ctx, this.state.currentImage, photoBox);

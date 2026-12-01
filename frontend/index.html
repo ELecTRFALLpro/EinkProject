@@ -14,8 +14,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
   <link rel="manifest" href="manifest.webmanifest">
 
-  <link rel="stylesheet" href="css/theme.css?v=20261201c">
-  <link rel="stylesheet" href="css/app.css?v=20261201c">
+  <link rel="stylesheet" href="css/theme.css?v=20261201d">
+  <link rel="stylesheet" href="css/app.css?v=20261201d">
 </head>
 <body>
   <!-- Skeuomorphic Instant Camera First Screen -->
@@ -141,7 +141,7 @@
     <nav class="ios-segmented-tabs" aria-label="暗室功能切换">
       <button type="button" class="tab-btn active" data-tab="tabPresets">📷 相机 / LUT</button>
       <button type="button" class="tab-btn" data-tab="tabToning">🎨 基础调色</button>
-      <button type="button" class="tab-btn" data-tab="tabFraming">🖼️ 画框算法</button>
+      <button type="button" class="tab-btn" data-tab="tabFraming">🖼️ 抖动算法</button>
     </nav>
 
     <div class="tab-drawer-wrapper" id="tabDrawerWrapper">
@@ -234,19 +234,12 @@
         </div>
       </section>
 
-      <!-- Tab 3: Framing, Custom Subtitle, Dithering Algorithm & Histogram -->
+      <!-- Tab 3: Full-Bleed E-Ink Dithering Algorithm & 4-Color Pigment Histogram -->
       <section class="tab-panel" id="tabFraming">
         <div class="framing-stack">
-          <div class="framing-row four-cols">
-            <button type="button" class="framing-btn active" data-frame="polaroid" id="btnFramePolaroid">拍立得留白</button>
-            <button type="button" class="framing-btn" data-frame="postcard" id="btnFramePostcard">明信片EXIF</button>
-            <button type="button" class="framing-btn" data-frame="gallery" id="btnFrameGallery">画廊宽卡纸</button>
-            <button type="button" class="framing-btn" data-frame="full" id="btnFrameFull">全屏无边框</button>
-          </div>
-
-          <div class="caption-edit-row" id="captionEditRow">
-            <span class="caption-label">✒️ 画框题词</span>
-            <input type="text" id="inputFrameSubtitle" class="caption-input" placeholder="留空自动使用胶片名 · 2026" maxlength="36">
+          <div class="tone-actions-row" style="margin-top: 0;">
+            <span class="tone-hint-txt">🖼️ 全屏无边框直出 · 100% 占满墨水屏有效显示区</span>
+            <span class="badge badge-green">FULL BLEED</span>
           </div>
 
           <div class="framing-row three-cols">
@@ -440,6 +433,6 @@
   <dialog id="nfcModal" class="center-dialog" closedby="any" aria-label="无线烧录至相框"></dialog>
 
   <!-- App Bootstrap -->
-  <script type="module" src="js/app.js?v=20261201c"></script>
+  <script type="module" src="js/app.js?v=20261201d"></script>
 </body>
 </html>
