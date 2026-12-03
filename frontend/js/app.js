@@ -335,22 +335,6 @@ class EinkApp {
       });
     };
     renderDots(document.getElementById('activeLutDots'));
-    renderDots(document.getElementById('heroLutDots'));
-
-    // Update Darkroom Hero Showcase
-    const heroImg = document.getElementById('heroCameraImg');
-    if (heroImg) {
-      heroImg.src = theme.image;
-      heroImg.alt = theme.cameraName;
-    }
-    const heroName = document.getElementById('heroCameraName');
-    if (heroName) heroName.textContent = theme.cameraName;
-
-    const heroNote = document.getElementById('heroCameraNote');
-    if (heroNote) heroNote.textContent = theme.filmNote;
-
-    const heroFile = document.getElementById('heroLutFile');
-    if (heroFile) heroFile.textContent = `${theme.id}.cube`;
 
     // Update Mechanical Counter (01..12)
     const counterEl = document.getElementById('camCounterNum');
@@ -474,6 +458,10 @@ class EinkApp {
     document.querySelectorAll('.tab-panel').forEach(p => {
       p.classList.toggle('active', p.id === targetTabId);
     });
+    const darkroomModal = document.getElementById('darkroomModal');
+    if (darkroomModal?.classList.contains('is-open') && this._syncViewfinderTransform) {
+      this._syncViewfinderTransform(true);
+    }
   }
 
   bindEvents() {
@@ -643,6 +631,7 @@ class EinkApp {
       bezel.style.setProperty('--vf-dy', `${dy.toFixed(1)}px`);
       bezel.style.setProperty('--vf-scale', targetScale.toFixed(4));
     };
+    this._syncViewfinderTransform = updateViewfinderSpringTransform;
 
     const syncDarkroomState = (open) => {
       darkroomModal.classList.toggle('is-open', open);

@@ -3,7 +3,7 @@
  * Warm Tactile Plastic, Brushed Metal, Molded Viewfinder & Dynamic LUT Camera Skinning
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+/* Native Apple SF Pro / Menlo system font stack — zero external font network blocking */
 
 :root {
   /* Dynamic Camera Faceplate Defaults (Polaroid OneStep 600) */
